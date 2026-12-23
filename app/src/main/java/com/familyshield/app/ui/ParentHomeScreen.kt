@@ -19,6 +19,7 @@ import androidx.navigation.NavController
 fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
     val name by vm.displayName.collectAsState()
     val group by vm.groupCode.collectAsState()
+    val events by vm.events.collectAsState()
     val scroll = rememberScrollState()
 
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(scroll)) {
@@ -26,12 +27,55 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
         Text("$name • Group $group", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
 
+        // Alerts feed (SOS, check-ins, battery, app installs, time requests)
+        val sos = events.firstOrNull { it.type == "SOS" }
+        if (sos != null) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("🆘 SOS received", style = MaterialTheme.typography.titleMedium)
+                    Text(timeAgo(sos.timeMillis) + (sos.lat?.let { " • tap to map" } ?: ""),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        Button(onClick = { nav.navigate(Routes.RULES) }, Modifier.fillMaxWidth()) {
+            Text("Set family rules (limits, bedtime, blocks)")
+        }
+        Spacer(Modifier.height(12.dp))
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("Share your group code", style = MaterialTheme.typography.titleMedium)
                 Text("Family members join by entering: $group",
                     style = MaterialTheme.typography.bodyMedium)
             }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text("Recent activity", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        if (events.isEmpty()) {
+            Text("No alerts yet. SOS, check-ins, low-battery and app-install alerts appear here.",
+                style = MaterialTheme.typography.bodySmall)
+        }
+        events.take(15).forEach { e ->
+            ElevatedCard(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(Modifier.padding(12.dp)) {
+                    Text(iconFor(e.type), Modifier.width(32.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(labelFor(e.type), style = MaterialTheme.typography.bodyLarge)
+                        Text(e.detail + " • " + timeAgo(e.timeMillis), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        if (events.isNotEmpty()) {
+            TextButton(onClick = { vm.clearEvents() }) { Text("Clear activity") }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -71,6 +115,33 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
         TextButton(onClick = { vm.resetAll() }, Modifier.fillMaxWidth()) {
             Text("Reset this device")
         }
+    }
+}
+
+private fun iconFor(type: String) = when (type) {
+    "SOS" -> "🆘"; "CHECKIN" -> "✅"; "LOW_BATTERY" -> "🔋"
+    "APP_INSTALLED" -> "➕"; "APP_REMOVED" -> "➖"; "TIME_REQUEST" -> "⏱️"
+    else -> "•"
+}
+
+private fun labelFor(type: String) = when (type) {
+    "SOS" -> "SOS alert"
+    "CHECKIN" -> "Checked in safe"
+    "LOW_BATTERY" -> "Low battery"
+    "APP_INSTALLED" -> "App installed"
+    "APP_REMOVED" -> "App removed"
+    "TIME_REQUEST" -> "Asked for more time"
+    else -> type
+}
+
+private fun timeAgo(millis: Long): String {
+    val diff = System.currentTimeMillis() - millis
+    val mins = diff / 60000
+    return when {
+        mins < 1 -> "just now"
+        mins < 60 -> "$mins min ago"
+        mins < 1440 -> "${mins / 60} h ago"
+        else -> "${mins / 1440} d ago"
     }
 }
 

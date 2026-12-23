@@ -21,6 +21,7 @@ fun ConsentScreen(vm: MainViewModel, nav: NavController) {
     var appUsage by remember { mutableStateOf(false) }
     var screenTime by remember { mutableStateOf(false) }
     var geofence by remember { mutableStateOf(false) }
+    var controls by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
 
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(scroll)) {
@@ -54,6 +55,11 @@ fun ConsentScreen(vm: MainViewModel, nav: NavController) {
             desc = "Let the group be notified when you arrive at or leave places you both agree on.",
             checked = geofence, onCheckedChange = { geofence = it }
         )
+        ConsentRow(
+            title = "App limits & bedtime",
+            desc = "Let a parent set daily time limits and a bedtime. When a limit is reached, a full-screen reminder appears. You'll always see the current rules in the app.",
+            checked = controls, onCheckedChange = { controls = it }
+        )
 
         Spacer(Modifier.height(16.dp))
         HorizontalDivider()
@@ -65,7 +71,7 @@ fun ConsentScreen(vm: MainViewModel, nav: NavController) {
         )
         Spacer(Modifier.height(20.dp))
 
-        val anySelected = location || appUsage || screenTime || geofence
+        val anySelected = location || appUsage || screenTime || geofence || controls
         Button(
             enabled = anySelected,
             onClick = {
@@ -74,7 +80,8 @@ fun ConsentScreen(vm: MainViewModel, nav: NavController) {
                         location = location,
                         appUsage = appUsage,
                         screenTime = screenTime,
-                        geofenceAlerts = geofence
+                        geofenceAlerts = geofence,
+                        parentalControls = controls
                     )
                 )
                 nav.navigate(Routes.CHILD_HOME)

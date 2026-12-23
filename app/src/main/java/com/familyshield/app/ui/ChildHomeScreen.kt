@@ -2,6 +2,7 @@ package com.familyshield.app.ui
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -85,6 +86,28 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
             }
         }
 
+        Spacer(Modifier.height(16.dp))
+        // Safety actions — always available to the child
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Safety", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { vm.raiseSos(context) },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("🆘  Send SOS to family") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { vm.checkIn(context) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("✓  I'm safe (check in)") }
+            }
+        }
+
         Spacer(Modifier.height(20.dp))
         Text("You're currently sharing", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
@@ -92,6 +115,7 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
         SharedItem("App usage summary", consent.appUsage)
         SharedItem("Daily screen time", consent.screenTime)
         SharedItem("Place alerts", consent.geofenceAlerts)
+        SharedItem("App limits & bedtime", consent.parentalControls)
 
         if (consent.acceptedAtMillis > 0) {
             val fmt = SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault())
@@ -129,7 +153,7 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
             ) { Text("Allow the status notification") }
         }
 
-        if (consent.appUsage || consent.screenTime) {
+        if (consent.appUsage || consent.screenTime || consent.parentalControls) {
             val hasUsage = UsageCollector.hasUsageAccess(context)
             OutlinedButton(
                 onClick = {
@@ -137,6 +161,21 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) { Text(if (hasUsage) "Usage access: granted ✓" else "Grant Usage Access in Settings") }
+        }
+
+        if (consent.parentalControls) {
+            val canOverlay = Settings.canDrawOverlays(context)
+            OutlinedButton(
+                onClick = {
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                    )
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) { Text(if (canOverlay) "Display over apps: granted ✓" else "Allow \"Display over other apps\"") }
         }
 
         Spacer(Modifier.height(24.dp))

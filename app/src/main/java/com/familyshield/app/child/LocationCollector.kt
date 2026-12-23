@@ -26,6 +26,18 @@ class LocationCollector(private val context: Context) {
             PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
+    fun lastKnown(callback: (LocationPing?) -> Unit) {
+        if (!hasPermission()) { callback(null); return }
+        client.lastLocation
+            .addOnSuccessListener { loc ->
+                callback(loc?.let {
+                    LocationPing(it.latitude, it.longitude, it.accuracy, System.currentTimeMillis())
+                })
+            }
+            .addOnFailureListener { callback(null) }
+    }
+
+    @SuppressLint("MissingPermission")
     fun pings(intervalMs: Long = 60_000L): Flow<LocationPing> = callbackFlow {
         if (!hasPermission()) { close(); return@callbackFlow }
 

@@ -3,6 +3,7 @@ package com.familyshield.app.sync
 import android.util.Log
 import com.familyshield.app.data.AppUsage
 import com.familyshield.app.data.LocationPing
+import com.familyshield.app.data.SafetyEvent
 
 /**
  * Abstraction over the cloud backend. The default implementation just logs,
@@ -15,6 +16,7 @@ import com.familyshield.app.data.LocationPing
 interface SyncRepository {
     suspend fun pushLocation(groupCode: String, memberId: String, ping: LocationPing)
     suspend fun pushUsage(groupCode: String, memberId: String, usage: List<AppUsage>)
+    suspend fun pushEvent(groupCode: String, memberId: String, event: SafetyEvent)
 }
 
 class LoggingSyncRepository : SyncRepository {
@@ -23,6 +25,9 @@ class LoggingSyncRepository : SyncRepository {
     }
     override suspend fun pushUsage(groupCode: String, memberId: String, usage: List<AppUsage>) {
         Log.d(TAG, "pushUsage grp=$groupCode member=$memberId apps=${usage.size}")
+    }
+    override suspend fun pushEvent(groupCode: String, memberId: String, event: SafetyEvent) {
+        Log.d(TAG, "pushEvent grp=$groupCode member=$memberId ${event.type} ${event.detail}")
     }
     companion object { private const val TAG = "SyncRepository" }
 }

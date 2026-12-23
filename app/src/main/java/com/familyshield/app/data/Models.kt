@@ -10,11 +10,12 @@ data class SharingConsent(
     val appUsage: Boolean = false,
     val screenTime: Boolean = false,
     val geofenceAlerts: Boolean = false,
+    val parentalControls: Boolean = false,
     val acceptedAtMillis: Long = 0L,
     val acceptedByName: String = ""
 ) {
     val anyEnabled: Boolean
-        get() = location || appUsage || screenTime || geofenceAlerts
+        get() = location || appUsage || screenTime || geofenceAlerts || parentalControls
 }
 
 /** A single location ping shared with the group. */

@@ -14,6 +14,8 @@ object Routes {
     const val CONSENT = "consent"
     const val CHILD_HOME = "child_home"
     const val PARENT_HOME = "parent_home"
+    const val RULES = "rules"
+    const val WEBFILTER = "webfilter"
 }
 
 @Composable
@@ -33,5 +35,7 @@ fun AppNav(vm: MainViewModel) {
         composable(Routes.CONSENT) { ConsentScreen(vm, nav) }
         composable(Routes.CHILD_HOME) { ChildHomeScreen(vm, nav) }
         composable(Routes.PARENT_HOME) { ParentHomeScreen(vm, nav) }
+        composable(Routes.RULES) { FamilyRulesScreen(vm, nav) }
+        composable(Routes.WEBFILTER) { WebFilterScreen(nav) }
     }
 }

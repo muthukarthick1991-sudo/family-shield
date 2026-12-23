@@ -17,7 +17,8 @@ import com.familyshield.app.ui.MainViewModelFactory
 class MainActivity : ComponentActivity() {
 
     private val vm: MainViewModel by viewModels {
-        MainViewModelFactory((application as FamilyShieldApp).prefs)
+        val app = application as FamilyShieldApp
+        MainViewModelFactory(app.prefs, app.rules, app.events)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

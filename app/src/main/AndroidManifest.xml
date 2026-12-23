@@ -35,6 +35,15 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Show the block screen over a limited app. The user grants "Display over
+         other apps" by hand in Settings. Used only for the visible block screen. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- List installed apps so a parent can pick which ones to limit. Sideload
+         use; declare if you publish on Play. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
     <application
         android:name=".FamilyShieldApp"
         android:allowBackup="true"
@@ -55,6 +64,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Full-screen block shown when a time-limit / bedtime / blocked app applies -->
+        <activity
+            android:name=".ui.BlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FamilyShield" />
+
         <service
             android:name=".service.SharingService"
             android:exported="false"
@@ -71,5 +89,16 @@
         <receiver
             android:name=".parent.GeofenceReceiver"
             android:exported="false" />
+
+        <!-- App install/removal alerts (child mode) -->
+        <receiver
+            android:name=".child.PackageChangeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -25,6 +25,7 @@ class AppPrefs(private val context: Context) {
         val C_APP_USAGE = booleanPreferencesKey("c_app_usage")
         val C_SCREEN_TIME = booleanPreferencesKey("c_screen_time")
         val C_GEOFENCE = booleanPreferencesKey("c_geofence")
+        val C_CONTROLS = booleanPreferencesKey("c_controls")
         val C_AT = longPreferencesKey("c_at")
         val C_BY = stringPreferencesKey("c_by")
 
@@ -50,6 +51,7 @@ class AppPrefs(private val context: Context) {
             appUsage = it[Keys.C_APP_USAGE] ?: false,
             screenTime = it[Keys.C_SCREEN_TIME] ?: false,
             geofenceAlerts = it[Keys.C_GEOFENCE] ?: false,
+            parentalControls = it[Keys.C_CONTROLS] ?: false,
             acceptedAtMillis = it[Keys.C_AT] ?: 0L,
             acceptedByName = it[Keys.C_BY] ?: ""
         )
@@ -67,6 +69,7 @@ class AppPrefs(private val context: Context) {
         it[Keys.C_APP_USAGE] = c.appUsage
         it[Keys.C_SCREEN_TIME] = c.screenTime
         it[Keys.C_GEOFENCE] = c.geofenceAlerts
+        it[Keys.C_CONTROLS] = c.parentalControls
         it[Keys.C_AT] = c.acceptedAtMillis
         it[Keys.C_BY] = c.acceptedByName
     }
