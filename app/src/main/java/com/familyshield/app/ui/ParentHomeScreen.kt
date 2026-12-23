@@ -48,6 +48,10 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
             Text("Set family rules (limits, bedtime, blocks)")
         }
         Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { nav.navigate(Routes.SAFETY) }, Modifier.fillMaxWidth()) {
+            Text("Online safety (risky apps & web)")
+        }
+        Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = { nav.navigate(Routes.SCREENTIME) }, Modifier.fillMaxWidth()) {
             Text("View screen-time report")
         }
@@ -137,6 +141,7 @@ private fun iconFor(type: String) = when (type) {
     "SOS" -> "🆘"; "CHECKIN" -> "✅"; "LOW_BATTERY" -> "🔋"
     "APP_INSTALLED" -> "➕"; "APP_REMOVED" -> "➖"; "TIME_REQUEST" -> "⏱️"
     "GEOFENCE" -> "📍"
+    "RISKY_APP" -> "⚠️"
     else -> "•"
 }
 
@@ -148,6 +153,7 @@ private fun labelFor(type: String) = when (type) {
     "APP_REMOVED" -> "App removed"
     "TIME_REQUEST" -> "Asked for more time"
     "GEOFENCE" -> "Place alert"
+    "RISKY_APP" -> "Risky app installed"
     else -> type
 }
 

@@ -197,6 +197,12 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
             modifier = Modifier.fillMaxWidth()
         ) { Text("My screen time") }
 
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { nav.navigate(Routes.SAFETY) },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Online safety tips") }
+
         Spacer(Modifier.height(24.dp))
         TextButton(
             onClick = { nav.navigate(Routes.CONSENT) },
