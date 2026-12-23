@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Family Shield</string>
+    <string name="sharing_active">Family Shield — sharing is ON</string>
+    <string name="sharing_active_body">Your location and app-usage summary are being shared with your family group. Tap to review or pause.</string>
+    <string name="channel_name">Sharing status</string>
+    <string name="channel_desc">Shows whenever Family Shield is actively sharing data.</string>
+</resources>

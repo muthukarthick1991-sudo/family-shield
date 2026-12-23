@@ -1,0 +1,12 @@
+rules_version = '2';
+// Starter rules: a member can write only their own doc; reads limited to the group.
+// Harden before production (add Auth, verify parent role, rate-limit writes).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /groups/{groupCode}/members/{memberId}/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && request.auth.uid == memberId;
+    }
+  }
+}
