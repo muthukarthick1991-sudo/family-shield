@@ -6,6 +6,9 @@ import android.app.NotificationManager
 import com.familyshield.app.data.AppPrefs
 import com.familyshield.app.data.EventsStore
 import com.familyshield.app.data.FamilyRulesStore
+import com.familyshield.app.sync.FirestoreSyncRepository
+import com.familyshield.app.sync.Sync
+import com.google.firebase.FirebaseApp
 
 class FamilyShieldApp : Application() {
 
@@ -23,6 +26,17 @@ class FamilyShieldApp : Application() {
         rules = FamilyRulesStore(this)
         events = EventsStore(this)
         createChannel()
+        enableCloudSyncIfConfigured()
+    }
+
+    /** If a valid google-services.json shipped with the build, Firebase will have
+     *  auto-initialised; switch to live cloud sync. Otherwise stay local. */
+    private fun enableCloudSyncIfConfigured() {
+        runCatching {
+            if (FirebaseApp.getApps(this).isNotEmpty()) {
+                Sync.repo = FirestoreSyncRepository()
+            }
+        }
     }
 
     private fun createChannel() {

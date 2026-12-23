@@ -19,7 +19,8 @@ import androidx.navigation.NavController
 fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
     val name by vm.displayName.collectAsState()
     val group by vm.groupCode.collectAsState()
-    val events by vm.events.collectAsState()
+    val events by vm.allEvents.collectAsState()
+    val members by vm.members.collectAsState()
     val scroll = rememberScrollState()
 
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(scroll)) {
@@ -45,6 +46,10 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
 
         Button(onClick = { nav.navigate(Routes.RULES) }, Modifier.fillMaxWidth()) {
             Text("Set family rules (limits, bedtime, blocks)")
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { nav.navigate(Routes.SCREENTIME) }, Modifier.fillMaxWidth()) {
+            Text("View screen-time report")
         }
         Spacer(Modifier.height(12.dp))
 
@@ -82,13 +87,23 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
         Text("Family members", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
 
-        // Placeholder until Firebase is wired. Replace with a Firestore snapshot
-        // listener on groups/{group}/members.
-        MemberCard(
-            name = "Waiting for a member to join…",
-            shares = "They choose what to share. You'll only see items they consent to.",
-            lastSeen = "—"
-        )
+        if (members.isEmpty()) {
+            MemberCard(
+                name = "No members yet",
+                shares = "When a family member joins with your code and shares location, they appear here. (Live sync needs Firebase — see SETUP_FIREBASE.md.)",
+                lastSeen = "—"
+            )
+        }
+        members.forEach { m ->
+            val loc = if (m.lat != null && m.lng != null)
+                "📍 %.4f, %.4f".format(m.lat, m.lng) else "Location not shared"
+            val batt = m.batteryPct?.let { " • 🔋 $it%" } ?: ""
+            MemberCard(
+                name = m.displayName,
+                shares = loc + batt,
+                lastSeen = if (m.lastSeenMillis > 0) timeAgo(m.lastSeenMillis) else "—"
+            )
+        }
 
         Spacer(Modifier.height(20.dp))
         Text("Geofences", style = MaterialTheme.typography.titleMedium)
@@ -121,6 +136,7 @@ fun ParentHomeScreen(vm: MainViewModel, nav: NavController) {
 private fun iconFor(type: String) = when (type) {
     "SOS" -> "🆘"; "CHECKIN" -> "✅"; "LOW_BATTERY" -> "🔋"
     "APP_INSTALLED" -> "➕"; "APP_REMOVED" -> "➖"; "TIME_REQUEST" -> "⏱️"
+    "GEOFENCE" -> "📍"
     else -> "•"
 }
 
@@ -131,6 +147,7 @@ private fun labelFor(type: String) = when (type) {
     "APP_INSTALLED" -> "App installed"
     "APP_REMOVED" -> "App removed"
     "TIME_REQUEST" -> "Asked for more time"
+    "GEOFENCE" -> "Place alert"
     else -> type
 }
 

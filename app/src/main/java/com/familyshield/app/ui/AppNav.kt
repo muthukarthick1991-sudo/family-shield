@@ -16,6 +16,7 @@ object Routes {
     const val PARENT_HOME = "parent_home"
     const val RULES = "rules"
     const val WEBFILTER = "webfilter"
+    const val SCREENTIME = "screentime"
 }
 
 @Composable
@@ -37,5 +38,6 @@ fun AppNav(vm: MainViewModel) {
         composable(Routes.PARENT_HOME) { ParentHomeScreen(vm, nav) }
         composable(Routes.RULES) { FamilyRulesScreen(vm, nav) }
         composable(Routes.WEBFILTER) { WebFilterScreen(nav) }
+        composable(Routes.SCREENTIME) { ScreenTimeScreen(nav) }
     }
 }

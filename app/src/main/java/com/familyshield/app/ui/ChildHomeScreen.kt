@@ -31,6 +31,7 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
     val paused by vm.sharingPaused.collectAsState()
     val name by vm.displayName.collectAsState()
     val group by vm.groupCode.collectAsState()
+    val rules by vm.rules.collectAsState()
     val scroll = rememberScrollState()
 
     val locationLauncher = rememberLauncherForActivityResult(
@@ -177,6 +178,24 @@ fun ChildHomeScreen(vm: MainViewModel, nav: NavController) {
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) { Text(if (canOverlay) "Display over apps: granted ✓" else "Allow \"Display over other apps\"") }
         }
+
+        if (rules.approvedContacts.isNotEmpty()) {
+            Spacer(Modifier.height(20.dp))
+            Text("Approved contacts", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            rules.approvedContacts.forEach { c ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(c.name, Modifier.weight(1f))
+                    Text(c.phone, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+        OutlinedButton(
+            onClick = { nav.navigate(Routes.SCREENTIME) },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("My screen time") }
 
         Spacer(Modifier.height(24.dp))
         TextButton(

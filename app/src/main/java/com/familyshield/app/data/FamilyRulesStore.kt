@@ -29,6 +29,8 @@ class FamilyRulesStore(private val context: Context) {
         val BONUS_MIN = intPreferencesKey("bonus_min")
         val BONUS_DATE = stringPreferencesKey("bonus_date")
         val FILTER = booleanPreferencesKey("content_filter")
+        val GEOFENCES = stringPreferencesKey("geofences_json") // [{"id","label","lat","lng","r"}]
+        val CONTACTS = stringPreferencesKey("contacts_json")   // [{"n","p"}]
     }
 
     val rules: Flow<FamilyRules> = context.rulesStore.data.map { p ->
@@ -42,7 +44,9 @@ class FamilyRulesStore(private val context: Context) {
             ),
             bonusMinutesToday = p[K.BONUS_MIN] ?: 0,
             bonusDate = p[K.BONUS_DATE] ?: "",
-            contentFilterEnabled = p[K.FILTER] ?: false
+            contentFilterEnabled = p[K.FILTER] ?: false,
+            geofences = parseGeofences(p[K.GEOFENCES]),
+            approvedContacts = parseContacts(p[K.CONTACTS])
         )
     }
 
@@ -83,7 +87,65 @@ class FamilyRulesStore(private val context: Context) {
         p[K.FILTER] = enabled
     }
 
+    suspend fun addGeofence(g: Geofence) = context.rulesStore.edit { p ->
+        val list = parseGeofences(p[K.GEOFENCES]).filterNot { it.id == g.id } + g
+        p[K.GEOFENCES] = geofencesToJson(list)
+    }
+
+    suspend fun removeGeofence(id: String) = context.rulesStore.edit { p ->
+        val list = parseGeofences(p[K.GEOFENCES]).filterNot { it.id == id }
+        p[K.GEOFENCES] = geofencesToJson(list)
+    }
+
+    suspend fun addContact(c: ApprovedContact) = context.rulesStore.edit { p ->
+        val list = parseContacts(p[K.CONTACTS]).filterNot { it.phone == c.phone } + c
+        p[K.CONTACTS] = contactsToJson(list)
+    }
+
+    suspend fun removeContact(phone: String) = context.rulesStore.edit { p ->
+        val list = parseContacts(p[K.CONTACTS]).filterNot { it.phone == phone }
+        p[K.CONTACTS] = contactsToJson(list)
+    }
+
     // --- helpers ---
+    private fun geofencesToJson(list: List<Geofence>): String {
+        val arr = JSONArray()
+        list.forEach {
+            arr.put(JSONObject().put("id", it.id).put("label", it.label)
+                .put("lat", it.lat).put("lng", it.lng).put("r", it.radiusM.toDouble()))
+        }
+        return arr.toString()
+    }
+
+    private fun parseGeofences(s: String?): List<Geofence> {
+        if (s.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(s)
+            (0 until arr.length()).map {
+                val o = arr.getJSONObject(it)
+                Geofence(o.getString("id"), o.getString("label"),
+                    o.getDouble("lat"), o.getDouble("lng"), o.getDouble("r").toFloat())
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun contactsToJson(list: List<ApprovedContact>): String {
+        val arr = JSONArray()
+        list.forEach { arr.put(JSONObject().put("n", it.name).put("p", it.phone)) }
+        return arr.toString()
+    }
+
+    private fun parseContacts(s: String?): List<ApprovedContact> {
+        if (s.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(s)
+            (0 until arr.length()).map {
+                val o = arr.getJSONObject(it)
+                ApprovedContact(o.getString("n"), o.getString("p"))
+            }
+        }.getOrDefault(emptyList())
+    }
+
     private fun limitsToJson(list: List<AppLimit>): String {
         val arr = JSONArray()
         list.forEach {

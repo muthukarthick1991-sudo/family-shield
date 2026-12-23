@@ -32,6 +32,25 @@ class MainViewModel(
     val events: StateFlow<List<SafetyEvent>> = eventsStore.events
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    // Live cloud data (empty in local-only mode).
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val remoteEvents: StateFlow<List<SafetyEvent>> = prefs.groupCode
+        .flatMapLatest { g -> if (g.isBlank()) flowOf(emptyList()) else Sync.repo.observeEvents(g) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val members: StateFlow<List<MemberState>> = prefs.groupCode
+        .flatMapLatest { g -> if (g.isBlank()) flowOf(emptyList()) else Sync.repo.observeMembers(g) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Local + cloud events, newest first, de-duplicated. */
+    val allEvents: StateFlow<List<SafetyEvent>> =
+        combine(events, remoteEvents) { local, remote ->
+            (remote + local)
+                .distinctBy { it.type + ":" + it.timeMillis }
+                .sortedByDescending { it.timeMillis }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     // --- setup ---
     fun chooseRole(role: Role, name: String) = viewModelScope.launch {
         prefs.setRole(role)
@@ -65,6 +84,23 @@ class MainViewModel(
     fun setDowntime(dt: Downtime) = viewModelScope.launch { rulesStore.setDowntime(dt) }
     fun grantBonus(minutes: Int) = viewModelScope.launch { rulesStore.grantBonusMinutes(minutes) }
     fun setContentFilter(on: Boolean) = viewModelScope.launch { rulesStore.setContentFilter(on) }
+
+    fun addGeofence(label: String, lat: Double, lng: Double, radiusM: Float) = viewModelScope.launch {
+        rulesStore.addGeofence(
+            Geofence(id = "gf-" + System.currentTimeMillis(), label = label, lat = lat, lng = lng, radiusM = radiusM)
+        )
+    }
+    fun removeGeofence(id: String) = viewModelScope.launch { rulesStore.removeGeofence(id) }
+
+    fun addContact(name: String, phone: String) = viewModelScope.launch {
+        rulesStore.addContact(ApprovedContact(name, phone))
+    }
+    fun removeContact(phone: String) = viewModelScope.launch { rulesStore.removeContact(phone) }
+
+    /** Best-effort current location for placing a geofence "here". */
+    fun currentLocation(context: Context, onResult: (Double?, Double?) -> Unit) {
+        LocationCollector(context).lastKnown { p -> onResult(p?.lat, p?.lng) }
+    }
 
     // --- safety ---
     fun raiseSos(context: Context) {

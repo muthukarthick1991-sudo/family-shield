@@ -2,8 +2,12 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    // Uncomment after adding google-services.json:
-    // id("com.google.gms.google-services")
+}
+
+// Cloud sync turns on by itself: drop your google-services.json into this /app
+// folder and rebuild. Without it, the app builds and runs using local sync.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {
@@ -64,10 +68,12 @@ dependencies {
     // Local persistence of consent/settings
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // --- Optional cloud sync (uncomment after Firebase setup) ---
-    // implementation(platform("com.google.firebase:firebase-bom:33.3.0"))
-    // implementation("com.google.firebase:firebase-firestore-ktx")
-    // implementation("com.google.firebase:firebase-auth-ktx")
+    // Cloud sync. The classes are always compiled in; Firebase only initialises
+    // at runtime when a valid google-services.json has been added.
+    implementation(platform("com.google.firebase:firebase-bom:33.3.0"))
+    implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("com.google.firebase:firebase-auth-ktx")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

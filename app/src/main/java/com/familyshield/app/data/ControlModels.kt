@@ -21,7 +21,15 @@ data class FamilyRules(
     val downtime: Downtime = Downtime(),
     val bonusMinutesToday: Int = 0,
     val bonusDate: String = "",
-    val contentFilterEnabled: Boolean = false
+    val contentFilterEnabled: Boolean = false,
+    val geofences: List<Geofence> = emptyList(),
+    val approvedContacts: List<ApprovedContact> = emptyList()
+)
+
+/** A person the parent marks as safe to contact; shown to the child for reference. */
+data class ApprovedContact(
+    val name: String,
+    val phone: String
 )
 
 /** Why a block screen is showing. */

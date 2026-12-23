@@ -105,7 +105,15 @@ class SharingService : LifecycleService() {
             val paused = prefs.sharingPaused.first()
             val group = prefs.groupCode.first()
             val member = prefs.memberId.first()
+            val name = prefs.displayName.first()
             if (paused || !consent.anyEnabled) { stopSelf(); return@launch }
+
+            runCatching { Sync.repo.registerMember(group, member, name, "CHILD") }
+
+            if (consent.geofenceAlerts) {
+                val fences = (application as FamilyShieldApp).rules.rules.first().geofences
+                com.familyshield.app.parent.GeofenceManager.register(this@SharingService, fences)
+            }
 
             if (consent.location && locationCollector.hasPermission()) {
                 launch {

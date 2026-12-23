@@ -3,20 +3,25 @@ package com.familyshield.app.sync
 import android.util.Log
 import com.familyshield.app.data.AppUsage
 import com.familyshield.app.data.LocationPing
+import com.familyshield.app.data.MemberState
 import com.familyshield.app.data.SafetyEvent
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
- * Abstraction over the cloud backend. The default implementation just logs,
- * so the app builds and runs with zero configuration.
- *
- * To go live, create a Firebase project, drop google-services.json into /app,
- * uncomment the Firebase lines in build.gradle.kts, and implement
- * FirestoreSyncRepository (a stub is provided below).
+ * Abstraction over the backend. The default implementation logs locally, so the
+ * app builds and runs with no configuration. When a valid google-services.json
+ * is present, FamilyShieldApp swaps in FirestoreSyncRepository automatically.
  */
 interface SyncRepository {
+    suspend fun registerMember(groupCode: String, memberId: String, name: String, role: String) {}
     suspend fun pushLocation(groupCode: String, memberId: String, ping: LocationPing)
     suspend fun pushUsage(groupCode: String, memberId: String, usage: List<AppUsage>)
     suspend fun pushEvent(groupCode: String, memberId: String, event: SafetyEvent)
+
+    // Read side (parent). Default: nothing (local-only mode).
+    fun observeEvents(groupCode: String): Flow<List<SafetyEvent>> = flowOf(emptyList())
+    fun observeMembers(groupCode: String): Flow<List<MemberState>> = flowOf(emptyList())
 }
 
 class LoggingSyncRepository : SyncRepository {
@@ -32,37 +37,7 @@ class LoggingSyncRepository : SyncRepository {
     companion object { private const val TAG = "SyncRepository" }
 }
 
-/*
-// ---- Firebase Firestore implementation (uncomment after Firebase setup) ----
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
-
-class FirestoreSyncRepository(
-    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
-) : SyncRepository {
-
-    override suspend fun pushLocation(groupCode: String, memberId: String, ping: LocationPing) {
-        db.collection("groups").document(groupCode)
-            .collection("members").document(memberId)
-            .collection("locations").document(ping.timeMillis.toString())
-            .set(mapOf(
-                "lat" to ping.lat, "lng" to ping.lng,
-                "acc" to ping.accuracyM, "t" to ping.timeMillis
-            )).await()
-    }
-
-    override suspend fun pushUsage(groupCode: String, memberId: String, usage: List<AppUsage>) {
-        db.collection("groups").document(groupCode)
-            .collection("members").document(memberId)
-            .collection("usage").document("today")
-            .set(mapOf("apps" to usage.map {
-                mapOf("pkg" to it.packageName, "label" to it.label, "ms" to it.foregroundMillis)
-            }, "updated" to System.currentTimeMillis())).await()
-    }
-}
-*/
-
 object Sync {
-    // Swap to FirestoreSyncRepository() once Firebase is configured.
-    val repo: SyncRepository = LoggingSyncRepository()
+    // Replaced at startup by FirestoreSyncRepository when Firebase is configured.
+    @Volatile var repo: SyncRepository = LoggingSyncRepository()
 }

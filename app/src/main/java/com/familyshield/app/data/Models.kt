@@ -48,3 +48,13 @@ data class FamilyMember(
     val displayName: String,
     val role: Role
 )
+
+/** Live state of a member, as shown on the parent dashboard. */
+data class MemberState(
+    val memberId: String,
+    val displayName: String,
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val lastSeenMillis: Long = 0L,
+    val batteryPct: Int? = null
+)

@@ -28,6 +28,15 @@ fun FamilyRulesScreen(vm: MainViewModel, nav: NavController) {
     val apps = remember { loadLaunchableApps(context) }
     var pickerFor by remember { mutableStateOf<String?>(null) } // "limit" | "block" | null
 
+    // Geofence editor state
+    var gfLabel by remember { mutableStateOf("") }
+    var gfLat by remember { mutableStateOf<Double?>(null) }
+    var gfLng by remember { mutableStateOf<Double?>(null) }
+    var gfRadius by remember { mutableStateOf(150f) }
+    // Contact editor state
+    var cName by remember { mutableStateOf("") }
+    var cPhone by remember { mutableStateOf("") }
+
     Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(scroll)) {
         Text("Family rules", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Set limits and bedtime. On a child device these are enforced with a visible reminder.",
@@ -104,6 +113,75 @@ fun FamilyRulesScreen(vm: MainViewModel, nav: NavController) {
             Button(onClick = { pickerFor = "block" }, modifier = Modifier.fillMaxWidth()) {
                 Text("Block an app")
             }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        // Geofences / places
+        SectionCard("Places (geofence alerts)") {
+            rules.geofences.forEach { g ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(g.label, style = MaterialTheme.typography.bodyLarge)
+                        Text("%.4f, %.4f • %.0fm".format(g.lat, g.lng, g.radiusM),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick = { vm.removeGeofence(g.id) }) { Text("Remove") }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = gfLabel, onValueChange = { gfLabel = it },
+                label = { Text("Place name (e.g. School)") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = { vm.currentLocation(context) { la, ln -> gfLat = la; gfLng = ln } },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (gfLat != null) "Location captured ✓ (%.4f, %.4f)".format(gfLat, gfLng)
+                     else "Use current location")
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("Radius: ${gfRadius.toInt()} m", style = MaterialTheme.typography.bodySmall)
+            Slider(value = gfRadius, onValueChange = { gfRadius = it }, valueRange = 50f..1000f)
+            Button(
+                enabled = gfLabel.isNotBlank() && gfLat != null && gfLng != null,
+                onClick = {
+                    vm.addGeofence(gfLabel.trim(), gfLat!!, gfLng!!, gfRadius)
+                    gfLabel = ""; gfLat = null; gfLng = null; gfRadius = 150f
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Add place") }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        // Approved contacts
+        SectionCard("Approved contacts") {
+            Text("People you've marked as safe to contact. Shown to the child for reference.",
+                style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            rules.approvedContacts.forEach { c ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(c.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(c.phone, style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick = { vm.removeContact(c.phone) }) { Text("Remove") }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(value = cName, onValueChange = { cName = it },
+                label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(4.dp))
+            OutlinedTextField(value = cPhone, onValueChange = { cPhone = it },
+                label = { Text("Phone") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(4.dp))
+            Button(
+                enabled = cName.isNotBlank() && cPhone.isNotBlank(),
+                onClick = { vm.addContact(cName.trim(), cPhone.trim()); cName = ""; cPhone = "" },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Add contact") }
         }
 
         Spacer(Modifier.height(12.dp))
