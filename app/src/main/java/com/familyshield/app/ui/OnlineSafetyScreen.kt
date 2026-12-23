@@ -59,6 +59,19 @@ fun OnlineSafetyScreen(vm: MainViewModel, nav: NavController) {
         Spacer(Modifier.height(12.dp))
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
+                Text("Stop strangers messaging your child", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Step-by-step settings for WhatsApp, Instagram, Telegram, Messenger & Threads so unknown people can't contact her.",
+                    style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { nav.navigate(Routes.STRANGER) }, Modifier.fillMaxWidth()) {
+                    Text("Open the lock-out-strangers guide")
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        ElevatedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
                 Text("Block adult & predatory sites", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Family-safe DNS filters harmful sites across every app and browser.",
                     style = MaterialTheme.typography.bodySmall)
